@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>将棋対局メモ</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  padding: 15px;
+  background: #f5f5f5;
+}
+
+h1 {
+  text-align: center;
+}
+
+.card {
+  background: white;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+}
+
+input, select, textarea, button {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  font-size: 16px;
+}
+
+button {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+.deleteBtn {
+  background: #c62828;
+  margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>将棋対局メモ</h1>
+
+<div class="card">
+  <label>対局日</label>
+  <input type="date" id="date">
+
+  <label>相手の名前</label>
+  <input type="text" id="opponent" placeholder="例：佐藤さん">
+
+  <label>先手・後手</label>
+  <select id="turn">
+    <option value="先手">先手</option>
+    <option value="後手">後手</option>
+  </select>
+
+  <label>感想メモ</label>
+  <textarea id="memo" rows="3"></textarea>
+
+  <button onclick="addMemo()">保存</button>
+</div>
+
+<h2>対局一覧</h2>
+<div id="list"></div>
+
+<script>
+// ===== 安定保存のための固定キー =====
+const STORAGE_KEY = "shogiMemoApp_v1";
+
+// ===== データ読み込み =====
+function loadMemos() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+// ===== データ保存 =====
+function saveMemos(memos) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+}
+
+let memos = loadMemos();
+
+// ===== メモ追加 =====
+function addMemo() {
+  const date = document.getElementById("date").value;
+  const opponent = document.getElementById("opponent").value;
+  const turn = document.getElementById("turn").value;
+  const memoText = document.getElementById("memo").value;
+
+  if (!date || !opponent) {
+    alert("対局日と相手の名前は必須です");
+    return;
+  }
+
+  memos.push({ date, opponent, turn, memoText });
+  saveMemos(memos);
+  render();
+
+  // 入力欄をリセット
+  document.getElementById("memo").value = "";
+  document.getElementById("opponent").value = "";
+}
+
+// ===== 一覧表示 =====
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  memos.forEach((m, index) => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <strong>${m.date}</strong><br>
+      相手：${m.opponent}<br>
+      ${m.turn}<br>
+      メモ：${m.memoText}
+      <button class="deleteBtn" onclick="deleteMemo(${index})">削除</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+// ===== 削除 =====
+function deleteMemo(index) {
+  if (confirm("削除しますか？")) {
+    memos.splice(index, 1);
+    saveMemos(memos);
+    render();
+  }
+}
+
+// 初期表示
+render();
+</script>
+
+</body>
+</html>
